@@ -5,6 +5,7 @@ pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    const enable_pic = b.option(bool, "pic", "Enable position independent code") orelse true;
     const enable_arith_enc = b.option(bool, "arith_enc", "Enable arithmetic encoding") orelse true;
     const enable_arith_dec = b.option(bool, "arith_dec", "Enable arithmetic decoding") orelse true;
     const with_simd = b.option(bool, "simd", "Enable SIMD extensions") orelse true;
@@ -52,6 +53,7 @@ pub fn build(b: *std.Build) !void {
         .target = target,
         .optimize = optimize,
         .link_libc = true,
+        .pic = enable_pic,
     });
     libjpeg_mod.addConfigHeader(jconfig);
     libjpeg_mod.addConfigHeader(jconfigint);
@@ -250,7 +252,7 @@ pub fn build(b: *std.Build) !void {
                 };
 
                 for (asm_files) |asm_file| {
-                    const obj_file = nasmCompile(b, j, target, true, "simd/x86_64", j.path(asm_file));
+                    const obj_file = nasmCompile(b, j, target, enable_pic, "simd/x86_64", j.path(asm_file));
                     libjpeg_mod.addObjectFile(obj_file);
                 }
 
@@ -282,7 +284,7 @@ pub fn build(b: *std.Build) !void {
                 };
 
                 for (asm_files) |asm_file| {
-                    const obj_file = nasmCompile(b, j, target, false, "simd/i386", j.path(asm_file));
+                    const obj_file = nasmCompile(b, j, target, enable_pic, "simd/i386", j.path(asm_file));
                     libjpeg_mod.addObjectFile(obj_file);
                 }
 
